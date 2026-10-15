@@ -1,0 +1,7 @@
+{
+  "password_salt": "esadecimale casuale di 16 byte",
+  "password_scrypt": "scrypt(password, salt, 32) in esadecimale",
+  "device_token": "token lungo e casuale, uguale a FRAME_TOKEN in firmware/Cornice/secrets.h",
+  "share_token": "token per il Comando Rapido iPhone",
+  "cookie_key": "esadecimale casuale di 32 byte"
+}

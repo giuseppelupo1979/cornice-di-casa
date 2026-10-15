@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff683d"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a8aab2"/></marker>
+  </defs>
+  <rect width="1600" height="900" fill="#101114"/>
+  <text x="80" y="96" font-family="DejaVu Sans, Helvetica, Arial" font-size="20" font-weight="bold" letter-spacing="4" fill="#ff683d">CORNICE DI CASA · ARCHITETTURA</text>
+  <text x="80" y="150" font-family="DejaVu Sans, Helvetica, Arial" font-size="40" font-weight="bold" fill="#f2eee7">Dal telefono, ovunque, alla cornice in salotto</text>
+
+  <!-- telefono -->
+  <rect x="80" y="260" width="380" height="460" rx="24" fill="#17181d" stroke="#41434c" stroke-width="2"/>
+  <text x="110" y="310" font-family="DejaVu Sans, Helvetica, Arial" font-size="26" font-weight="bold" fill="#f2eee7">Telefono</text>
+  <text x="110" y="350" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">Pagina web (app installabile)</text>
+  <text x="110" y="380" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">compone la foto 1024×600</text>
+  <text x="110" y="410" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">e legge GPS e data (EXIF)</text>
+  <text x="110" y="470" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">Comando Rapido iPhone</text>
+  <text x="110" y="500" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">da Condividi in Foto</text>
+  <text x="110" y="560" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">Notifiche push</text>
+  <text x="110" y="590" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">"❤ a casa hanno visto la foto"</text>
+
+  <!-- server -->
+  <rect x="610" y="220" width="380" height="540" rx="24" fill="#17181d" stroke="#ff683d" stroke-width="2"/>
+  <text x="640" y="270" font-family="DejaVu Sans, Helvetica, Arial" font-size="26" font-weight="bold" fill="#f2eee7">labs.giuseppelupo.net</text>
+  <text x="640" y="306" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#ff683d">VPS · Caddy · Docker</text>
+  <text x="640" y="360" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">Node 22 + sharp</text>
+  <text x="640" y="400" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">archivio ultime 60 foto</text>
+  <text x="640" y="440" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">impostazioni notte e luce</text>
+  <text x="640" y="480" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">mappa (Natural Earth)</text>
+  <text x="640" y="520" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">ora e meteo (Open-Meteo)</text>
+  <text x="640" y="560" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">luogo (Nominatim)</text>
+  <text x="640" y="600" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">firmware OTA</text>
+  <text x="640" y="640" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">Web Push (VAPID)</text>
+
+  <!-- cornice -->
+  <rect x="1140" y="260" width="380" height="460" rx="24" fill="#17181d" stroke="#41434c" stroke-width="2"/>
+  <text x="1170" y="310" font-family="DejaVu Sans, Helvetica, Arial" font-size="26" font-weight="bold" fill="#f2eee7">Cornice</text>
+  <text x="1170" y="350" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">Waveshare ESP32-S3</text>
+  <text x="1170" y="380" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">Touch LCD 7" 1024×600</text>
+  <text x="1170" y="440" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">controlla ogni 60 s</text>
+  <text x="1170" y="470" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">(304 se nulla di nuovo)</text>
+  <text x="1170" y="530" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">touch: info, archivio,</text>
+  <text x="1170" y="560" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">mappa, cuore</text>
+  <text x="1170" y="620" font-family="DejaVu Sans, Helvetica, Arial" font-size="19" fill="#a8aab2">OTA con rollback</text>
+
+  <!-- frecce -->
+  <path d="M460 400H600" stroke="#ff683d" stroke-width="4" marker-end="url(#a)"/>
+  <text x="472" y="388" font-family="DejaVu Sans, Helvetica, Arial" font-size="16" fill="#ff683d">foto</text>
+  <path d="M1000 400H1130" stroke="#ff683d" stroke-width="4" marker-end="url(#a)"/>
+  <text x="1010" y="388" font-family="DejaVu Sans, Helvetica, Arial" font-size="16" fill="#ff683d">HTTPS</text>
+  <path d="M1140 600H1000" stroke="#a8aab2" stroke-width="3" marker-end="url(#b)"/>
+  <text x="1028" y="630" font-family="DejaVu Sans, Helvetica, Arial" font-size="16" fill="#a8aab2">❤ tocco</text>
+  <path d="M610 600H470" stroke="#a8aab2" stroke-width="3" marker-end="url(#b)"/>
+  <text x="490" y="630" font-family="DejaVu Sans, Helvetica, Arial" font-size="16" fill="#a8aab2">notifica</text>
+
+  <text x="80" y="840" font-family="DejaVu Sans, Helvetica, Arial" font-size="18" fill="#6b6e78">Nessun servizio a pagamento, nessuna app da installare dagli store.</text>
+</svg>

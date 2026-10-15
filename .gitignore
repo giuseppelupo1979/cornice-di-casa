@@ -1,0 +1,15 @@
+# segreti: password, token, chiavi
+segreti/
+firmware/Cornice/secrets.h
+cloud/data/
+
+# foto personali e backup della prima versione
+backup-versione-aruba/
+
+# generati
+firmware/build/
+firmware/**/build/
+cloud/node_modules/
+
+.DS_Store
+._*

@@ -1,0 +1,30 @@
+services:
+  cornice:
+    build: .
+    container_name: cornice
+    restart: unless-stopped
+    environment:
+      ORIGIN: https://labs.giuseppelupo.net
+      DATA_DIR: /data
+      XDG_CACHE_HOME: /tmp
+    volumes:
+      - ./data:/data
+    networks:
+      - edge
+    mem_limit: 256m
+    cpus: 0.5
+    read_only: true
+    tmpfs:
+      - /tmp:size=8m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8789/cornice/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+networks:
+  edge:
+    external: true

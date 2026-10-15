@@ -1,0 +1,1 @@
+{"name":"cornice-cloud","private":true,"type":"module","scripts":{"start":"node server.mjs"},"engines":{"node":">=22"},"dependencies":{"sharp":"^0.34.5","topojson-client":"^3.1.0","web-push":"^3.6.7","world-atlas":"^2.0.2"}}

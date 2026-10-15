@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#101114">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cornice">
+<title>Cornice di casa · Labs</title>
+<link rel="manifest" href="/cornice/manifest.webmanifest">
+<link rel="icon" href="/cornice/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/cornice/icon-192.png">
+<link rel="stylesheet" href="/cornice/style.css">
+<script src="/cornice/exif.js" defer></script>
+<script src="/cornice/app.js" defer></script>
+</head>
+<body>
+<main>
+  <a class="crumb" href="/">← Labs</a>
+  <small>GIUSEPPE LUPO / LABS</small>
+  <h1>Cornice di casa</h1>
+  <p class="sub">Scegli una foto: la cornice in salotto la mostra entro un minuto.</p>
+
+  <form class="card hidden" id="login" autocomplete="on">
+    <input type="text" name="username" value="cornice" autocomplete="username" hidden>
+    <input type="password" id="pw" placeholder="Password" autocomplete="current-password" required>
+    <button class="btn primary" type="submit">Entra</button>
+    <p class="msg" id="loginMsg"></p>
+  </form>
+
+  <div id="app" class="hidden">
+    <section class="card">
+      <div class="frame" id="frame"><span class="empty">Nessuna foto ancora</span></div>
+      <div class="status" id="status"></div>
+    </section>
+
+    <section class="card">
+      <input type="file" id="pick" accept="image/*" class="hidden">
+      <button class="btn primary" id="choose" type="button">Scegli o scatta una foto</button>
+      <div class="hidden" id="confirmBox">
+        <label class="field">
+          <span>Didascalia <em>(facoltativa)</em></span>
+          <input type="text" id="caption" maxlength="60" placeholder="Es. Kyoto · 14 ottobre 2026" autocomplete="off">
+        </label>
+        <div class="row">
+          <button class="btn ghost" id="cancel" type="button">Annulla</button>
+          <button class="btn primary" id="send" type="button">Invia alla cornice</button>
+        </div>
+      </div>
+      <progress id="prog" max="100" value="0"></progress>
+      <p class="msg" id="msg"></p>
+    </section>
+
+    <details class="card" id="pushCard">
+      <summary>Notifiche dalla cornice</summary>
+      <div class="howto">
+        <p>Quando a casa toccano il ❤️ sulla cornice, ti arriva una notifica su questo telefono.</p>
+        <p class="hidden" id="pushIosHint"><b>iPhone:</b> prima aggiungi la pagina alla schermata Home (Condividi → <i>Aggiungi alla schermata Home</i>), poi apri <i>Cornice</i> dall'icona e attiva da lì.</p>
+        <button class="btn ghost" type="button" id="pushOn">Attiva su questo telefono</button>
+        <button class="btn ghost hidden" type="button" id="pushTest">Invia una notifica di prova</button>
+        <p class="msg" id="pushMsg"></p>
+      </div>
+    </details>
+
+    <details class="card" id="settingsCard">
+      <summary>Notte e luminosità</summary>
+      <form id="settings" class="settings">
+        <label class="check"><input type="checkbox" id="nightEnabled"> Modalità notte</label>
+        <div class="grid2">
+          <label class="field"><span>Dalle</span><input type="time" id="nightStart" required></label>
+          <label class="field"><span>Alle</span><input type="time" id="nightEnd" required></label>
+        </div>
+        <label class="field"><span>Di notte lo schermo</span>
+          <select id="nightMode"><option value="off">si spegne (un tocco lo riaccende)</option><option value="dim">si attenua</option></select>
+        </label>
+        <label class="field" id="nightBrightRow"><span>Luminosità di notte <output id="nightBrightOut"></output></span>
+          <input type="range" id="nightBright" min="3" max="60" step="1">
+        </label>
+        <label class="field"><span>Luminosità di giorno <output id="dayBrightOut"></output></span>
+          <input type="range" id="dayBright" min="10" max="100" step="5">
+        </label>
+        <label class="field"><span>Casa <em>(per la distanza mostrata sulla cornice)</em></span>
+          <input type="text" id="homeName" placeholder="Es. Palermo" autocomplete="address-level2">
+        </label>
+        <button class="btn ghost" type="submit">Salva</button>
+        <p class="msg" id="settingsMsg"></p>
+      </form>
+      <p class="fine" id="fwInfo"></p>
+    </details>
+
+    <details class="card" id="shareCard">
+      <summary>Invia dalla galleria con Condividi</summary>
+      <div class="howto">
+        <p><b>iPhone.</b> Scarica il Comando Rapido e aggiungilo: durante l'importazione ti chiede il codice qui sotto. Poi da Foto: Condividi → <i>Invia alla cornice</i> → didascalia (vuota = luogo e data della foto) → fatto.</p>
+        <a class="btn ghost" href="/cornice/api/shortcut">Scarica il Comando Rapido</a>
+        <div class="token"><code id="shareToken">…</code><button class="btn ghost" type="button" id="copyToken">Copia codice</button></div>
+        <p class="fine">Il codice permette di inviare foto alla cornice: non condividerlo.</p>
+        <p><b>Android.</b> In Chrome apri il menu ⋮ → <i>Installa app</i> (o <i>Aggiungi a schermata Home</i>). Dopo l'installazione <i>Cornice</i> compare tra le app di Condividi della galleria.</p>
+      </div>
+    </details>
+
+    <footer><button type="button" id="logout">Esci</button></footer>
+  </div>
+</main>
+</body>
+</html>
