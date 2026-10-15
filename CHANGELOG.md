@@ -4,6 +4,9 @@ Tutto è stato sviluppato fra il 14 e il 15 ottobre 2026 da Giuseppe Lupo con Cl
 
 ## Firmware
 
+### 1.3.1 · 15 ottobre 2026
+- Il cuore della foto corrente segue lo stato del server: un cuore annullato dalla pagina torna bianco sulla cornice (per 90 secondi dopo un tocco vale il tocco locale).
+
 ### 1.3.0 · 15 ottobre 2026
 - **Cuore** in basso a destra: toccato diventa rosso e la cornice chiama `/device/heart`; il server manda una notifica push al telefono ("❤️ A casa: hanno visto la tua foto").
 - **"Lì, adesso"**: seconda riga sotto le coordinate con ora locale del luogo, temperatura, meteo e distanza da casa; aggiornata ogni minuto ridisegnando solo la fascia dell'etichetta (copia della foto originale in PSRAM e `esp_cache_msync`).
@@ -38,6 +41,9 @@ Tutto è stato sviluppato fra il 14 e il 15 ottobre 2026 da Giuseppe Lupo con Cl
 - Piedinatura, timing del pannello e protocollo dell'espansore ricavati dagli esempi ufficiali Waveshare, dopo aver identificato la scheda dal log di avvio del firmware di fabbrica.
 
 ## Server
+
+### 1.3.1 · 15 ottobre 2026
+- Annullamento del cuore dalla pagina (`POST /api/heart/undo`, link "annulla" accanto a "Vista da casa"); `/device/state` comunica i cuori della foto corrente.
 
 ### 1.3 · 15 ottobre 2026
 - Notifiche Web Push (chiavi VAPID generate al primo avvio), iscrizione dalla pagina, notifica di prova.

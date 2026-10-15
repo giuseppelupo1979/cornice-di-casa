@@ -114,7 +114,7 @@ bash firmware/pubblica-ota.sh
 
 ## Storico
 
-Vedi **[CHANGELOG.md](CHANGELOG.md)**: firmware dalla 1.0.0 alla 1.3.0 e server dalla prima versione PHP alla 1.3, con le scelte e gli errori di percorso.
+Vedi **[CHANGELOG.md](CHANGELOG.md)**: firmware dalla 1.0.0 alla 1.3.1 e server dalla prima versione PHP alla 1.3.1, con le scelte e gli errori di percorso.
 
 ## Crediti
 

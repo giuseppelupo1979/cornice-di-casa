@@ -31,7 +31,7 @@
 #include "fonts.h"
 #include "types.h"
 
-#define FW_VERSION "1.3.0"
+#define FW_VERSION "1.3.1"
 
 static const int W = 1024;
 static const int H = 600;
@@ -382,6 +382,8 @@ static void refreshBadge() {
 // ---------- cuore (in basso a destra): toccato, arriva una notifica a chi ha mandato la foto ----------
 static const int HX = W - 58, HY = H - 58, HR = 36;
 static bool heartSent = false;
+static uint32_t heartTapAt = 0;
+static volatile int serverHearts = -1;   // cuori registrati sul server per la foto corrente (-1 = non noto)
 static char shownEtag[20] = "";
 
 static void drawHeart(uint16_t *d, bool red, bool background) {
@@ -563,6 +565,7 @@ static bool fetchState(ServerState &st) {
   portENTER_CRITICAL(&localMux);
   localInfo = li;
   portEXIT_CRITICAL(&localMux);
+  serverHearts = doc["hearts"] | 0;
   return true;
 }
 
@@ -815,6 +818,7 @@ static void sendHeart() {
     return;
   }
   heartSent = true;
+  heartTapAt = millis();
   uint16_t *d = fb[frontFb];
   drawHeart(d, true, false);
   esp_cache_msync(d + (HY - HR) * W, W * (2 * HR + 1) * 2, ESP_CACHE_MSYNC_FLAG_DIR_C2M | ESP_CACHE_MSYNC_FLAG_UNALIGNED);
@@ -1013,6 +1017,15 @@ void loop() {
     if (minute != lastMinute && badgeLocal) {
       lastMinute = minute;
       refreshBadge();
+    }
+    // Il cuore della foto corrente segue il server (un cuore annullato dalla pagina torna bianco).
+    bool wantRed = serverHearts > 0;
+    if (heartShown && shownIndex == 0 && serverHearts >= 0 && wantRed != heartSent && !infoShown && !mapShown &&
+        (heartTapAt == 0 || millis() - heartTapAt > 90000)) {
+      heartSent = wantRed;
+      uint16_t *d = fb[frontFb];
+      drawHeart(d, wantRed, false);
+      esp_cache_msync(d + (HY - HR) * W, W * (2 * HR + 1) * 2, ESP_CACHE_MSYNC_FLAG_DIR_C2M | ESP_CACHE_MSYNC_FLAG_UNALIGNED);
     }
   }
   delay(5);

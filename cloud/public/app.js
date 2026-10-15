@@ -1,6 +1,6 @@
 // Cornice di casa: login, composizione della foto a 1024x600 nel browser (con didascalia), invio, impostazioni.
 (() => {
-  const APP_VERSION = '1.3'; // deve coincidere con APP_VERSION in server.mjs
+  const APP_VERSION = '1.3.1'; // deve coincidere con APP_VERSION in server.mjs
   const W = 1024, H = 600;
   const $ = (id) => document.getElementById(id);
   const loginForm = $('login'), app = $('app'), frame = $('frame'), statusEl = $('status');
@@ -37,9 +37,14 @@
       parts.push(`<span>Foto caricata ${ago(s.uploaded_at, s.now)}</span>`);
       if (s.coords) parts.push(`<a class="coords" href="/cornice/frame/map?v=${s.etag}" target="_blank" rel="noopener">📍 ${s.coords}</a>`);
       if (s.local) parts.push(`<span>${localLine(s.local, s.now)}</span>`);
-      if (s.hearts) parts.push(`<span>❤️ Vista da casa ${ago(s.last_heart_at, s.now)}${s.hearts > 1 ? ` (${s.hearts} volte)` : ''}</span>`);
+      if (s.hearts) parts.push(`<span>❤️ Vista da casa ${ago(s.last_heart_at, s.now)}${s.hearts > 1 ? ` (${s.hearts} volte)` : ''} <button type="button" class="linkbtn" id="undoHeart">annulla</button></span>`);
     }
     statusEl.innerHTML = parts.join('');
+    const undo = document.getElementById('undoHeart');
+    if (undo) undo.onclick = async () => {
+      const r = await fetch('/cornice/api/heart/undo', { method: 'POST' }).catch(() => null);
+      if (r && r.ok) renderStatus(await r.json());
+    };
     const fw = [];
     if (s.device_fw) fw.push(`Firmware della cornice: ${s.device_fw}`);
     if (s.firmware_available && s.firmware_available !== s.device_fw) fw.push(`in arrivo la ${s.firmware_available}`);

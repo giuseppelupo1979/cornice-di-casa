@@ -20,7 +20,7 @@ const PORT = Number(process.env.PORT || 8789);
 const DATA_DIR = process.env.DATA_DIR || './data';
 const ORIGIN = process.env.ORIGIN || 'https://labs.giuseppelupo.net';
 const BASE = '/cornice';
-const APP_VERSION = '1.3'; // da alzare insieme a APP_VERSION in public/app.js: le pagine vecchie si ricaricano
+const APP_VERSION = '1.3.1'; // da alzare insieme a APP_VERSION in public/app.js: le pagine vecchie si ricaricano
 const PUBLIC_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 
 const FRAME_W = 1024;
@@ -255,6 +255,24 @@ function photoMeta(back) {
 function sidecarFor(etag) {
   const f = archiveFiles().find((x) => x.includes(`-${etag}.`));
   return f ? path.join(ARCHIVE_DIR, f.replace(/\.jpg$/, '.json')) : null;
+}
+
+// Annulla i cuori di una foto (es. toccato per sbaglio).
+function clearHearts(etag) {
+  const side = sidecarFor(etag);
+  if (side) {
+    try {
+      const meta = JSON.parse(fs.readFileSync(side, 'utf8'));
+      delete meta.hearts;
+      delete meta.last_heart;
+      fs.writeFileSync(side, JSON.stringify(meta));
+    } catch {}
+  }
+  if (current && current.etag === etag) {
+    delete current.hearts;
+    delete current.last_heart;
+    writeState('current', current);
+  }
 }
 
 function recordHeart(etag) {
@@ -531,6 +549,7 @@ async function handle(req, res) {
       archive_count: archiveFiles().length,
       ...geoHeadersJson(current),
       local: await localNow(current),
+      hearts: current?.hearts || 0,
       settings,
       firmware: fw ? { version: fw.version, size: fw.size, md5: fw.md5 } : null,
     });
@@ -607,6 +626,12 @@ async function handle(req, res) {
     const what = meta?.caption ? `: ${meta.caption}` : '';
     const sent = await sendPush({ title: '❤️ A casa', body: `Hanno visto la tua foto${what}`, tag: `cuore-${e}`, url: '/cornice/' });
     return json(res, 200, { ok: true, sent });
+  }
+
+  if (p === '/api/heart/undo' && req.method === 'POST') {
+    if (!loggedIn(req)) return json(res, 401, { error: 'auth' });
+    if (current) clearHearts(current.etag);
+    return json(res, 200, { ok: true, ...status() });
   }
 
   // ----- notifiche: iscrizione del telefono -----
