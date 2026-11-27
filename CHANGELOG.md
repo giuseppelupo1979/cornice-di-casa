@@ -1,6 +1,6 @@
 # Storico delle versioni
 
-Tutto è stato sviluppato fra il 14 e il 15 ottobre 2026 da Giuseppe Lupo con Claude Code (Claude Opus 5.5). Idee e decisioni di prodotto di Giuseppe; codice, prove e deploy di Claude, con le verifiche sul display fatte da Giuseppe guardando la cornice.
+Le versioni fino alla 1.3.1 sono state sviluppate fra il 14 e il 15 ottobre 2026 da Giuseppe Lupo con Claude Code (Claude Opus 5.5). Idee e decisioni di prodotto di Giuseppe; codice, prove e deploy di Claude, con le verifiche sul display fatte da Giuseppe guardando la cornice.
 
 ## Firmware
 
@@ -41,6 +41,14 @@ Tutto è stato sviluppato fra il 14 e il 15 ottobre 2026 da Giuseppe Lupo con Cl
 - Piedinatura, timing del pannello e protocollo dell'espansore ricavati dagli esempi ufficiali Waveshare, dopo aver identificato la scheda dal log di avvio del firmware di fabbrica.
 
 ## Server
+
+### 1.4.0 · 27 novembre 2026
+Sviluppata con Claude Code (Claude Sonnet 5.5).
+- **Messaggio in sovraimpressione**: testo libero (140 caratteri, 4 righe) grande e a capo automatico su riquadro scuro, distinto dalla didascalia. Dalla pagina si sceglie la posizione (basso, centro, alto) e l'anteprima si aggiorna mentre si scrive; da `/api/share` (parametro `message=`) sta in basso. Le misure evitano etichetta delle coordinate e cuore della cornice.
+- Il testo è disegnato dentro la foto: il firmware non cambia e il messaggio resta anche in archivio. Salvato anche nel `.json` accanto alla foto.
+- Emoji a colori nella composizione sul server (`fonts-noto-color-emoji` nel Dockerfile).
+- La didascalia disegnata dalla pagina si ferma prima del cuore.
+- Il sorgente del Comando Rapido chiede anche il messaggio; il file firmato va rigenerato e reimportato sull'iPhone.
 
 ### 1.3.1 · 15 ottobre 2026
 - Annullamento del cuore dalla pagina (`POST /api/heart/undo`, link "annulla" accanto a "Vista da casa"); `/device/state` comunica i cuori della foto corrente.

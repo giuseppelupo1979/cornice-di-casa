@@ -10,6 +10,7 @@ import sys
 import uuid
 
 URL = "https://labs.giuseppelupo.net/cornice/api/share?caption="
+MSG_PARAM = "&message="
 OBJ = "￼"  # segnaposto delle variabili nelle stringhe dei Comandi Rapidi
 
 
@@ -34,30 +35,41 @@ def att(out_uuid, name):
 
 
 u_token, u_ask, u_enc, u_jpg, u_post = uid(), uid(), uid(), uid(), uid()
+u_msg, u_msgenc = uid(), uid()
 
 actions = [
-    # 0: codice di condivisione (compilato dalla domanda di importazione)
+    # codice di condivisione (compilato dalla domanda di importazione)
     {"WFWorkflowActionIdentifier": "is.workflow.actions.gettext",
      "WFWorkflowActionParameters": {"UUID": u_token, "WFTextActionText": ""}},
-    # 1: didascalia facoltativa
+    # messaggio in sovraimpressione, facoltativo
+    {"WFWorkflowActionIdentifier": "is.workflow.actions.ask",
+     "WFWorkflowActionParameters": {"UUID": u_msg, "WFInputType": "Text",
+                                    "WFAskActionPrompt": "Messaggio da scrivere sulla foto (facoltativo)",
+                                    "WFAskActionDefaultAnswer": ""}},
+    {"WFWorkflowActionIdentifier": "is.workflow.actions.urlencode",
+     "WFWorkflowActionParameters": {"UUID": u_msgenc, "WFInput": var(u_msg, "Testo fornito"), "WFEncodeMode": "Encode"}},
+    # didascalia facoltativa
     {"WFWorkflowActionIdentifier": "is.workflow.actions.ask",
      "WFWorkflowActionParameters": {"UUID": u_ask, "WFInputType": "Text",
                                     "WFAskActionPrompt": "Didascalia (facoltativa: vuota = luogo e data della foto)",
                                     "WFAskActionDefaultAnswer": ""}},
-    # 2: codifica per l'URL
+    # codifica per l'URL
     {"WFWorkflowActionIdentifier": "is.workflow.actions.urlencode",
      "WFWorkflowActionParameters": {"UUID": u_enc, "WFInput": var(u_ask, "Testo fornito"), "WFEncodeMode": "Encode"}},
-    # 3: HEIC -> JPEG mantenendo i metadati (data e GPS servono alla didascalia automatica)
+    # HEIC -> JPEG mantenendo i metadati (data e GPS servono alla didascalia automatica)
     {"WFWorkflowActionIdentifier": "is.workflow.actions.image.convert",
      "WFWorkflowActionParameters": {"UUID": u_jpg,
                                     "WFInput": {"Value": {"Type": "ExtensionInput"}, "WFSerializationType": "WFTextTokenAttachment"},
                                     "WFImageFormat": "JPEG", "WFImageCompressionQuality": 0.85,
                                     "WFImagePreserveMetadata": True}},
-    # 4: invio
+    # invio
     {"WFWorkflowActionIdentifier": "is.workflow.actions.downloadurl",
      "WFWorkflowActionParameters": {
          "UUID": u_post,
-         "WFURL": text(URL + OBJ, {"{%d, 1}" % len(URL): att(u_enc, "Testo codificato")}),
+         "WFURL": text(URL + OBJ + MSG_PARAM + OBJ, {
+             "{%d, 1}" % len(URL): att(u_enc, "Testo codificato"),
+             "{%d, 1}" % (len(URL) + 1 + len(MSG_PARAM)): att(u_msgenc, "Testo codificato"),
+         }),
          "WFHTTPMethod": "POST",
          "ShowHeaders": True,
          "WFHTTPHeaders": {"Value": {"WFDictionaryFieldValueItems": [{
@@ -68,7 +80,7 @@ actions = [
          "WFHTTPBodyType": "File",
          "WFRequestVariable": var(u_jpg, "Immagine convertita"),
      }},
-    # 5: esito
+    # esito
     {"WFWorkflowActionIdentifier": "is.workflow.actions.notification",
      "WFWorkflowActionParameters": {"WFNotificationActionTitle": "Cornice",
                                     "WFNotificationActionBody": text(OBJ, {"{0, 1}": att(u_post, "Contenuti dell'URL")})}},

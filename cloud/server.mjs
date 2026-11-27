@@ -20,7 +20,7 @@ const PORT = Number(process.env.PORT || 8789);
 const DATA_DIR = process.env.DATA_DIR || './data';
 const ORIGIN = process.env.ORIGIN || 'https://labs.giuseppelupo.net';
 const BASE = '/cornice';
-const APP_VERSION = '1.3.1'; // da alzare insieme a APP_VERSION in public/app.js: le pagine vecchie si ricaricano
+const APP_VERSION = '1.4.0'; // da alzare insieme a APP_VERSION in public/app.js: le pagine vecchie si ricaricano
 const PUBLIC_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 
 const FRAME_W = 1024;
@@ -223,10 +223,10 @@ function archiveFiles() {
 }
 
 // geo = { lat, lng, place, taken } dall'EXIF della foto originale, oppure null
-function publish(buf, caption, source, geo = null) {
+function publish(buf, caption, source, geo = null, message = '') {
   const etag = createHash('sha1').update(buf).digest('hex').slice(0, 16);
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
-  current = { etag, uploaded_at: Math.floor(Date.now() / 1000), bytes: buf.length, caption: caption || '', source, ...(geo || {}) };
+  current = { etag, uploaded_at: Math.floor(Date.now() / 1000), bytes: buf.length, caption: caption || '', message, source, ...(geo || {}) };
   fs.writeFileSync(path.join(ARCHIVE_DIR, `${stamp}-${etag}.jpg`), buf);
   fs.writeFileSync(path.join(ARCHIVE_DIR, `${stamp}-${etag}.json`), JSON.stringify(current));
   fs.writeFileSync(path.join(DATA_DIR, 'current.jpg.tmp'), buf);
@@ -330,7 +330,38 @@ function captionSvg(text) {
 </svg>`);
 }
 
-async function composeOnServer(buf, caption) {
+// Testo del messaggio: niente caratteri di controllo, al massimo 4 righe e 140 caratteri.
+function cleanMessage(raw) {
+  const lines = String(raw || '')
+    .replace(/\r\n?|\u2028|\u2029/g, '\n')
+    .replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, ' ')
+    .split('\n').map((l) => l.trim()).filter(Boolean);
+  if (lines.length > 4) lines.splice(3, lines.length, lines.slice(3).join(' '));
+  return Array.from(lines.join('\n')).slice(0, 140).join('').trim();
+}
+
+// Messaggio in sovraimpressione (stesse misure di drawMessage() in public/app.js).
+// Pango va a capo da solo; se il testo supera le 4 righe si riprova con un corpo piu' piccolo.
+async function messageLayers(message, hasCaption) {
+  let out;
+  for (const size of [42, 36, 32, 28]) {
+    out = await sharp({
+      text: {
+        text: `<span foreground="#ffffff">${escapeXml(message)}</span>`,
+        font: `DejaVu Sans Bold ${size}`,
+        width: 760, align: 'centre', wrap: 'word-char', dpi: 72, rgba: true,
+      },
+    }).png().toBuffer({ resolveWithObject: true });
+    if (out.info.height <= size * 1.3 * 4) break;
+  }
+  const w = out.info.width + 56, h = out.info.height + 36;
+  const left = Math.round((FRAME_W - w) / 2);
+  const top = FRAME_H - (hasCaption ? 74 : 28) - h; // dal Comando Rapido il messaggio sta sempre in basso
+  const box = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="18" fill="#000" fill-opacity="0.55"/></svg>`);
+  return [{ input: box, left, top }, { input: out.data, left: left + 28, top: top + 18 }];
+}
+
+async function composeOnServer(buf, caption, message = '') {
   const src = sharp(buf, { failOn: 'none' }).rotate();
   const fg = await src.clone().resize(FRAME_W, FRAME_H, { fit: 'inside' }).toBuffer({ resolveWithObject: true });
   const bg = await src
@@ -342,6 +373,7 @@ async function composeOnServer(buf, caption) {
     .then((small) => sharp(small).resize(FRAME_W, FRAME_H).blur(12).toBuffer());
   const layers = [{ input: fg.data, left: Math.round((FRAME_W - fg.info.width) / 2), top: Math.round((FRAME_H - fg.info.height) / 2) }];
   if (caption) layers.push({ input: captionSvg(caption), left: 0, top: 0 });
+  if (message) layers.push(...(await messageLayers(message, !!caption)));
   return sharp(bg).composite(layers).jpeg({ quality: 88, progressive: false, mozjpeg: false }).toBuffer();
 }
 
@@ -722,10 +754,14 @@ async function handle(req, res) {
     try {
       caption = decodeURIComponent(String(req.headers['x-caption'] || '')).slice(0, 80);
     } catch {}
+    let message = '';
+    try {
+      message = cleanMessage(decodeURIComponent(String(req.headers['x-message'] || '')));
+    } catch {}
     const lat = Number(req.headers['x-lat']), lng = Number(req.headers['x-lng']);
     const taken = /^\d{4}-\d{2}-\d{2}$/.test(String(req.headers['x-taken'] || '')) ? String(req.headers['x-taken']) : null;
     const geo = req.headers['x-lat'] && validGeo(lat, lng) ? { lat, lng, place: await placeName(lat, lng), taken } : taken ? { taken } : null;
-    publish(buf, caption, 'pagina', geo);
+    publish(buf, caption, 'pagina', geo, message); // il messaggio e' gia' disegnato nella foto dal telefono
     return json(res, 200, { ok: true, ...status() });
   }
 
@@ -740,10 +776,11 @@ async function handle(req, res) {
       return text(res, e.code === 413 ? 413 : 400, 'Foto troppo grande o upload interrotto');
     }
     let caption = (url.searchParams.get('caption') || '').trim().slice(0, 80);
+    const message = cleanMessage(url.searchParams.get('message'));
     try {
       const { geo, caption: auto } = await exifGeo(buf);
       if (!caption) caption = auto;
-      publish(await composeOnServer(buf, caption), caption, 'condividi', geo);
+      publish(await composeOnServer(buf, caption, message), caption, 'condividi', geo, message);
     } catch (e) {
       console.error('share', e.message);
       return text(res, 400, 'Formato non supportato: invia JPEG, PNG o WebP');

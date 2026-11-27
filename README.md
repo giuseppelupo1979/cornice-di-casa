@@ -10,6 +10,7 @@ Progetto di Giuseppe Lupo, sviluppato con Claude Code (modello Claude Opus 5.5) 
 
 **Dal telefono**
 - Pagina web protetta da password su `labs.giuseppelupo.net/cornice/`, installabile come app. Si sceglie o si scatta una foto, il telefono la compone già a 1024×600 (foto intera al centro, bande laterali riempite dalla stessa foto sfocata) e la invia.
+- Messaggio in sovraimpressione, facoltativo: testo grande (fino a 140 caratteri, emoji comprese) in basso, al centro o in alto, con anteprima mentre si scrive.
 - Didascalia proposta automaticamente dai dati della foto: luogo (dal GPS, tradotto in nome con Nominatim) e data di scatto. Si può modificare, l'anteprima si aggiorna subito.
 - Invio da Condividi: su iPhone con un Comando Rapido firmato (*Invia alla cornice*), su Android installando la pagina come app (share target).
 - Notifica push quando a casa toccano il cuore sulla cornice.
@@ -56,8 +57,8 @@ Node 22 con quattro dipendenze: `sharp` per le immagini, `world-atlas` e `topojs
 | `GET /cornice/` | telefono | pagina (HTML, JS e CSS statici, CSP rigida) |
 | `POST /api/login`, `/api/logout` | telefono | cookie firmato HMAC valido un anno |
 | `GET /api/status` | telefono | stato della cornice, foto corrente, coordinate, "lì, adesso", cuori |
-| `POST /api/upload` | telefono | JPEG 1024×600 baseline già composto + didascalia, coordinate e data negli header |
-| `POST /api/share` | Comando Rapido | foto qualsiasi con `Authorization: Bearer`; la compone il server |
+| `POST /api/upload` | telefono | JPEG 1024×600 baseline già composto + didascalia, messaggio, coordinate e data negli header |
+| `POST /api/share` | Comando Rapido | foto qualsiasi con `Authorization: Bearer` e parametri `caption`, `message`; la compone il server |
 | `POST /api/settings`, `/api/home` | telefono | notte e luminosità; città di casa (geocodifica Nominatim) |
 | `GET /api/push/key`, `POST /api/push/subscribe`, `/api/push/test` | telefono | iscrizione alle notifiche Web Push |
 | `GET /api/place` | telefono | nome del luogo da coordinate, per la didascalia |
@@ -114,7 +115,7 @@ bash firmware/pubblica-ota.sh
 
 ## Storico
 
-Vedi **[CHANGELOG.md](CHANGELOG.md)**: firmware dalla 1.0.0 alla 1.3.1 e server dalla prima versione PHP alla 1.3.1, con le scelte e gli errori di percorso.
+Vedi **[CHANGELOG.md](CHANGELOG.md)**: firmware dalla 1.0.0 alla 1.3.1 e server dalla prima versione PHP alla 1.4.0, con le scelte e gli errori di percorso.
 
 ## Crediti
 

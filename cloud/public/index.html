@@ -40,6 +40,14 @@
       <button class="btn primary" id="choose" type="button">Scegli o scatta una foto</button>
       <div class="hidden" id="confirmBox">
         <label class="field">
+          <span>Messaggio sulla foto <em>(facoltativo)</em></span>
+          <textarea id="message" maxlength="140" rows="3" placeholder="Es. Un bacio a tutti, ci vediamo domenica!"></textarea>
+        </label>
+        <label class="field hidden" id="messagePosRow">
+          <span>Dove mettere il messaggio</span>
+          <select id="messagePos"><option value="bottom">In basso</option><option value="center">Al centro</option><option value="top">In alto</option></select>
+        </label>
+        <label class="field">
           <span>Didascalia <em>(facoltativa)</em></span>
           <input type="text" id="caption" maxlength="60" placeholder="Es. Kyoto · 14 ottobre 2026" autocomplete="off">
         </label>
@@ -92,7 +100,7 @@
     <details class="card" id="shareCard">
       <summary>Invia dalla galleria con Condividi</summary>
       <div class="howto">
-        <p><b>iPhone.</b> Scarica il Comando Rapido e aggiungilo: durante l'importazione ti chiede il codice qui sotto. Poi da Foto: Condividi → <i>Invia alla cornice</i> → didascalia (vuota = luogo e data della foto) → fatto.</p>
+        <p><b>iPhone.</b> Scarica il Comando Rapido e aggiungilo: durante l'importazione ti chiede il codice qui sotto. Poi da Foto: Condividi → <i>Invia alla cornice</i> → messaggio (facoltativo, compare grande in basso) → didascalia (vuota = luogo e data della foto) → fatto.</p>
         <a class="btn ghost" href="/cornice/api/shortcut">Scarica il Comando Rapido</a>
         <div class="token"><code id="shareToken">…</code><button class="btn ghost" type="button" id="copyToken">Copia codice</button></div>
         <p class="fine">Il codice permette di inviare foto alla cornice: non condividerlo.</p>

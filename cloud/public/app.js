@@ -1,10 +1,11 @@
-// Cornice di casa: login, composizione della foto a 1024x600 nel browser (con didascalia), invio, impostazioni.
+// Cornice di casa: login, composizione della foto a 1024x600 nel browser (con messaggio e didascalia), invio, impostazioni.
 (() => {
-  const APP_VERSION = '1.3.1'; // deve coincidere con APP_VERSION in server.mjs
+  const APP_VERSION = '1.4.0'; // deve coincidere con APP_VERSION in server.mjs
   const W = 1024, H = 600;
   const $ = (id) => document.getElementById(id);
   const loginForm = $('login'), app = $('app'), frame = $('frame'), statusEl = $('status');
   const pick = $('pick'), choose = $('choose'), confirmBox = $('confirmBox'), send = $('send'), cancel = $('cancel');
+  const messageIn = $('message'), messagePos = $('messagePos');
   const captionIn = $('caption'), prog = $('prog'), msg = $('msg');
   let source = null;      // immagine decodificata della foto scelta
   let sourceExif = null;  // { lat, lng, date } della foto scelta, se presenti
@@ -170,7 +171,60 @@
     return [c, ctx];
   }
 
-  function compose(img, caption) {
+  // Messaggio in sovraimpressione: stesse misure di messageLayer() in server.mjs.
+  // La cornice disegna l'etichetta coordinate in alto a destra (fino a y=88) e il cuore in basso a destra (da x=930).
+  const MSG = { width: 760, maxLines: 4, sizes: [42, 36, 32, 28], padX: 28, padY: 18, top: 104 };
+  const msgFont = (size) => `700 ${size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  const graphemes = (s) => (globalThis.Intl && Intl.Segmenter ? Array.from(new Intl.Segmenter().segment(s), (x) => x.segment) : Array.from(s));
+  const cleanMessage = () => messageIn.value.split('\n').map((l) => l.trim()).filter(Boolean).join('\n');
+
+  function wrapText(ctx, text, maxWidth) {
+    const lines = [];
+    for (const paragraph of text.split('\n')) {
+      let line = '';
+      for (const word of paragraph.split(/\s+/)) {
+        const joined = line ? `${line} ${word}` : word;
+        if (ctx.measureText(joined).width <= maxWidth) { line = joined; continue; }
+        if (line) lines.push(line);
+        line = '';
+        for (const ch of graphemes(word)) { // parola piu' larga della riga: si spezza
+          if (line && ctx.measureText(line + ch).width > maxWidth) { lines.push(line); line = ''; }
+          line += ch;
+        }
+      }
+      lines.push(line);
+    }
+    return lines;
+  }
+
+  function drawMessage(ctx, message, position, hasCaption) {
+    let size, lines;
+    for (size of MSG.sizes) {
+      ctx.font = msgFont(size);
+      lines = wrapText(ctx, message, MSG.width);
+      if (lines.length <= MSG.maxLines) break;
+    }
+    const lineH = Math.round(size * 1.28);
+    const boxW = Math.ceil(Math.max(...lines.map((l) => ctx.measureText(l).width))) + MSG.padX * 2;
+    const boxH = lines.length * lineH + MSG.padY * 2;
+    const x = Math.round((W - boxW) / 2);
+    const y = position === 'top' ? MSG.top
+      : position === 'center' ? Math.round((H - boxH) / 2)
+      : H - (hasCaption ? 74 : 28) - boxH;
+    ctx.save();
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, boxW, boxH, 18); else ctx.rect(x, y, boxW, boxH);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    lines.forEach((l, i) => ctx.fillText(l, W / 2, y + MSG.padY + lineH * i + lineH / 2));
+    ctx.restore();
+  }
+
+  function compose(img, caption, message, position) {
     const sw = img.width, sh = img.height;
     // sfondo: "cover" su tela minuscola, poi ingrandita a tappe = sfocatura morbida senza filtri
     let [step, sctx] = canvas(16, 9);
@@ -200,14 +254,17 @@
       ctx.fillStyle = '#fff';
       ctx.shadowColor = 'rgba(0,0,0,0.5)';
       ctx.shadowBlur = 6;
-      ctx.fillText(caption, 28, H - 28, W - 56);
+      ctx.fillText(caption, 28, H - 28, 852); // si ferma prima del cuore
     }
+    if (message) drawMessage(ctx, message, position, !!caption);
     return new Promise((ok, ko) => out.toBlob((b) => (b ? ok(b) : ko(new Error('Conversione fallita.'))), 'image/jpeg', 0.88));
   }
 
   async function renderPreview() {
     if (!source) return;
-    blob = await compose(source, captionIn.value.trim());
+    const next = await compose(source, captionIn.value.trim(), cleanMessage(), messagePos.value);
+    if (!source) return; // annullata mentre si componeva
+    blob = next;
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = URL.createObjectURL(blob);
     frame.innerHTML = `<img src="${previewUrl}" alt="Anteprima di come apparirà sulla cornice">`;
@@ -233,6 +290,9 @@
     frame.innerHTML = savedHtml;
     confirmBox.classList.add('hidden'); choose.classList.remove('hidden');
     captionIn.value = '';
+    messageIn.value = '';
+    messagePos.value = 'bottom';
+    $('messagePosRow').classList.add('hidden');
     pick.value = '';
   }
 
@@ -252,10 +312,16 @@
   choose.onclick = () => pick.click();
   cancel.onclick = () => { reset(); say(msg, ''); };
   pick.onchange = () => { if (pick.files[0]) usePhoto(pick.files[0]); };
-  captionIn.addEventListener('input', () => {
+  const recompose = () => {
     clearTimeout(recomposeTimer);
     recomposeTimer = setTimeout(() => renderPreview().catch(() => {}), 250);
+  };
+  captionIn.addEventListener('input', recompose);
+  messageIn.addEventListener('input', () => {
+    $('messagePosRow').classList.toggle('hidden', !cleanMessage());
+    recompose();
   });
+  messagePos.addEventListener('change', recompose);
 
   send.onclick = async () => {
     if (!source) return;
@@ -268,6 +334,7 @@
     x.open('POST', '/cornice/api/upload');
     x.setRequestHeader('Content-Type', 'image/jpeg');
     x.setRequestHeader('X-Caption', encodeURIComponent(captionIn.value.trim()));
+    x.setRequestHeader('X-Message', encodeURIComponent(cleanMessage()));
     if (sourceExif && sourceExif.lat != null) {
       x.setRequestHeader('X-Lat', sourceExif.lat.toFixed(6));
       x.setRequestHeader('X-Lng', sourceExif.lng.toFixed(6));
