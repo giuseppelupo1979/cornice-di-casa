@@ -46,7 +46,8 @@ Le versioni fino alla 1.3.1 sono state sviluppate fra il 14 e il 15 ottobre 2026
 Sviluppata con Claude Code (Claude Sonnet 5.5).
 - **Messaggio in sovraimpressione**: testo libero (140 caratteri, 4 righe) grande e a capo automatico su riquadro scuro, distinto dalla didascalia. Dalla pagina si sceglie la posizione (basso, centro, alto) e l'anteprima si aggiorna mentre si scrive; da `/api/share` (parametro `message=`) sta in basso. Le misure evitano etichetta delle coordinate e cuore della cornice.
 - Il testo è disegnato dentro la foto: il firmware non cambia e il messaggio resta anche in archivio. Salvato anche nel `.json` accanto alla foto.
-- Emoji a colori nella composizione sul server (`fonts-noto-color-emoji` nel Dockerfile).
+- Emoji a colori nella composizione sul server (`fonts-noto-color-emoji` e `fontconfig` nel Dockerfile).
+- Errore di deploy: senza il pacchetto `fontconfig` l'immagine non aveva configurazione dei font; nel container la torta di prova usciva enorme e le altre due emoji in bianco e nero (sul Mac non si vedeva). Scoperto con una prova in un container isolato e corretto subito.
 - La didascalia disegnata dalla pagina si ferma prima del cuore.
 - Il sorgente del Comando Rapido chiede anche il messaggio; il file firmato va rigenerato e reimportato sull'iPhone.
 
